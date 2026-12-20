@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.config import settings
+from app.prepare_face_models import PREPARED_MODEL_DIR
 
 _model_lock = Lock()
 
@@ -30,15 +31,29 @@ def _load_face_analysis():
         app.prepare(ctx_id=0, det_size=(size, size))
         return app.det_model, app.models.get("recognition")
 
-    from insightface.model_zoo import get_model
+    import onnxruntime as ort
+    from insightface.model_zoo.arcface_onnx import ArcFaceONNX
+    from insightface.model_zoo.scrfd import SCRFD
     from insightface.utils import ensure_available
 
-    # FaceAnalysis opens every ONNX file before filtering by task.
-    model_dir = Path(ensure_available("models", "buffalo_l", root=settings.face_model_root))
-    detector = get_model(str(model_dir / "det_10g.onnx"), providers=providers)
-    recognition = get_model(str(model_dir / "w600k_r50.onnx"), providers=providers)
-    if detector is None or recognition is None:
-        raise RuntimeError("Could not load the buffalo_l detector and recognition models")
+    # Keep the model weights unchanged while reducing the CPU memory peak.
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    options.enable_cpu_mem_arena = False
+    options.add_session_config_entry("session.disable_prepacking", "1")
+
+    model_dir = PREPARED_MODEL_DIR
+    if not model_dir.is_dir():
+        model_dir = Path(ensure_available("models", "buffalo_l", root=settings.face_model_root))
+    detector_path = str(model_dir / "det_10g.onnx")
+    recognition_path = str(model_dir / "w600k_r50.onnx")
+    detector = SCRFD(model_file=detector_path, session=ort.InferenceSession(
+        detector_path, sess_options=options, providers=providers,
+    ))
+    recognition = ArcFaceONNX(model_file=recognition_path, session=ort.InferenceSession(
+        recognition_path, sess_options=options, providers=providers,
+    ))
     detector.prepare(ctx_id=0, input_size=(size, size), det_thresh=0.5)
     recognition.prepare(ctx_id=0)
     return detector, recognition

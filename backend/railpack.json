@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "buildAptPackages": ["...", "libxcb1", "libgl1", "libglib2.0-0t64"],
+  "steps": {
+    "build": {
+      "commands": ["...", "python -m app.prepare_face_models"]
+    }
+  }
+}

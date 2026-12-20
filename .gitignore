@@ -15,6 +15,7 @@ frontend/.next/
 frontend/.next-dev/
 frontend/.next-build/
 frontend/out/
+backend/.face-models/
 dist/
 build/
 
