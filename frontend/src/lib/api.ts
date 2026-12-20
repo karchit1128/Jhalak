@@ -68,6 +68,14 @@ export type EventListResponse = {
   guest_searches_has_more: boolean;
   worker_seen_at: string | null;
 };
+type OrganizerDashboardResponse = EventListResponse & { photographer: Photographer };
+type EventListStatus = "active" | "archived" | "all";
+
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
 
 export type EventReindexResult = {
   queued: number;
@@ -105,7 +113,7 @@ async function apiFetch<T>(
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: res.statusText }));
     const detail = Array.isArray(error.detail) ? error.detail.map((item: {msg: string}) => item.msg).join(". ") : error.detail;
-    throw new Error(detail ?? "API request failed");
+    throw new ApiError(detail ?? "API request failed", res.status);
   }
 
   if (res.status === 204) {
@@ -125,8 +133,8 @@ export async function syncProfile(
   });
 }
 
-export async function getMe(accessToken: string) {
-  return apiFetch<Photographer>("/auth/me", accessToken);
+export async function getMe(accessToken: string, signal?: AbortSignal) {
+  return apiFetch<Photographer>("/auth/me", accessToken, { cache: "no-store", signal });
 }
 
 export function getAccess(accessToken: string) {
@@ -147,14 +155,37 @@ export function revokeOrganizer(accessToken: string, email: string) {
 
 export async function listEvents(
   accessToken: string,
-  status: "active" | "archived" | "all" = "active",
+  status: EventListStatus = "active",
   guestPage = 1,
   slug?: string,
   signal?: AbortSignal,
 ) {
-  const query = new URLSearchParams({ status, guest_page: String(guestPage), overview: slug ? "false" : "true" });
+  return apiFetch<EventListResponse>("/events?" + eventListQuery(status, guestPage, slug), accessToken, { cache: "no-store", signal });
+}
+
+function eventListQuery(status: EventListStatus, guestPage: number, slug?: string) {
+  const query = new URLSearchParams({ status, guest_page: String(guestPage) });
   if (slug) query.set("slug", slug);
-  return apiFetch<EventListResponse>("/events?" + query, accessToken, { cache: "no-store", signal });
+  else query.set("overview", "true");
+  return query;
+}
+
+export async function getOrganizerDashboard(
+  accessToken: string,
+  status: EventListStatus,
+  guestPage: number,
+  slug?: string,
+  signal?: AbortSignal,
+) {
+  try {
+    return await apiFetch<OrganizerDashboardResponse>("/events/dashboard/initial?" + eventListQuery(status, guestPage, slug), accessToken, { cache: "no-store", signal });
+  } catch (error) {
+    // Vercel may deploy the new frontend before Railway deploys the new API.
+    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    const photographer = await getMe(accessToken, signal);
+    const events = await listEvents(accessToken, status, guestPage, slug, signal);
+    return { ...events, photographer };
+  }
 }
 
 export async function createEvent(

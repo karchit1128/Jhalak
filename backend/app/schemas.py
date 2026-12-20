@@ -136,6 +136,10 @@ class EventListResponse(BaseModel):
     worker_seen_at: datetime | None = None
 
 
+class OrganizerDashboardResponse(EventListResponse):
+    photographer: PhotographerResponse
+
+
 class EventSyncResponse(BaseModel):
     scanned: int
     created: int

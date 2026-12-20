@@ -8,7 +8,7 @@ from app.auth import SupabaseUser, can_organize, get_current_user, is_admin, req
 from app.database import get_db
 from app.schemas import PhotographerResponse, SyncProfileRequest
 from app.models import OrganizerAccess
-from app.services.photographer import upsert_photographer
+from app.services.photographer import photographer_response, upsert_photographer
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -48,13 +48,7 @@ def sync_profile(
     db: Session = Depends(get_db),
 ):
     photographer = upsert_photographer(db, user, body)
-    return PhotographerResponse(
-        id=photographer.id,
-        name=photographer.name,
-        email=photographer.email,
-        has_drive_access=photographer.google_oauth_token is not None,
-        created_at=photographer.created_at,
-    )
+    return photographer_response(photographer)
 
 
 @router.get("/me", response_model=PhotographerResponse)
@@ -63,13 +57,7 @@ def get_me(
     db: Session = Depends(get_db),
 ):
     photographer = upsert_photographer(db, user, SyncProfileRequest())
-    return PhotographerResponse(
-        id=photographer.id,
-        name=photographer.name,
-        email=photographer.email,
-        has_drive_access=photographer.google_oauth_token is not None,
-        created_at=photographer.created_at,
-    )
+    return photographer_response(photographer)
 
 
 @router.post("/logout")

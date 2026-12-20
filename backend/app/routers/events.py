@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.auth import get_current_photographer
+from app.auth import SupabaseUser, get_current_photographer, require_organizer
 from app.database import get_db
 from app.models import Photographer
 from app.schemas import (
@@ -12,11 +12,14 @@ from app.schemas import (
     EventListResponse,
     EventReindexResponse,
     EventResponse,
+    OrganizerDashboardResponse,
+    SyncProfileRequest,
     parse_drive_folder,
 )
 from app.services import drive as drive_service
 from app.services import events as event_service
 from app.services import indexing as indexing_service
+from app.services.photographer import photographer_response, upsert_photographer
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -31,6 +34,19 @@ def list_events(
     db: Session = Depends(get_db),
 ):
     return event_service.list_events(db, photographer, status_filter=status, guest_page=guest_page, slug=slug, overview=overview)
+
+
+@router.get("/dashboard/initial", response_model=OrganizerDashboardResponse)
+def organizer_dashboard(
+    status: str = "active",
+    guest_page: int = Query(1, ge=1, le=10000),
+    slug: str | None = Query(None, min_length=1, max_length=100),
+    user: SupabaseUser = Depends(require_organizer),
+    db: Session = Depends(get_db),
+):
+    photographer = upsert_photographer(db, user, SyncProfileRequest())
+    events = event_service.list_events(db, photographer, status_filter=status, guest_page=guest_page, slug=slug, overview=slug is None)
+    return OrganizerDashboardResponse(**events.model_dump(), photographer=photographer_response(photographer))
 
 
 @router.get("/drive-folders", response_model=DriveFolderListResponse)

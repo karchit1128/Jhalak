@@ -25,6 +25,8 @@ import {
   setEventPublished,
   syncEvent,
   getMe,
+  getOrganizerDashboard,
+  type EventListResponse,
   type Event,
   type GuestSearch,
   type Photographer,
@@ -108,6 +110,14 @@ export default function AdminDashboard({ organizer, siteUser }: {
     [events]
   );
 
+  const applyEventData = useCallback((data: EventListResponse) => {
+    setStats(data.stats);
+    setEvents(data.events);
+    setGuestSearches(data.guest_searches);
+    setGuestHasMore(data.guest_searches_has_more);
+    setWorkerSeenAt(data.worker_seen_at);
+  }, []);
+
   const refreshEventData = useCallback(
     async (silent = false, statusOverride?: "active" | "archived") => {
       if (newEvent) return;
@@ -123,11 +133,7 @@ export default function AdminDashboard({ organizer, siteUser }: {
         const status = managedSlug ? "all" : statusOverride ?? eventViewRef.current;
         const eventData = await listEvents(session.access_token, status, guestPageRef.current, managedSlug, controller.signal);
         if (controller.signal.aborted) return;
-        setStats(eventData.stats);
-        setEvents(eventData.events);
-        setGuestSearches(eventData.guest_searches);
-        setGuestHasMore(eventData.guest_searches_has_more);
-        setWorkerSeenAt(eventData.worker_seen_at);
+        applyEventData(eventData);
       } catch (err) {
         if (!silent && !controller.signal.aborted) {
           setError(err instanceof Error ? err.message : "Failed to refresh dashboard");
@@ -136,42 +142,48 @@ export default function AdminDashboard({ organizer, siteUser }: {
         if (refreshRequest.current === controller) refreshRequest.current = null;
       }
     },
-    [managedSlug, newEvent, supabase.auth]
+    [applyEventData, managedSlug, newEvent, supabase.auth]
   );
 
-  const loadDashboard = useCallback(async () => {
+  const loadDashboard = useCallback(async (signal: AbortSignal) => {
     setLoading(true);
     setError(null);
     setNotice(null);
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session?.access_token) {
-      setError("No active session. Please sign in again.");
-      setLoading(false);
-      return;
-    }
-
     try {
-      const profile = await getMe(session.access_token);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (signal.aborted) return;
+      if (!session?.access_token) throw new Error("No active session. Please sign in again.");
+
+      if (newEvent) {
+        const profile = await getMe(session.access_token, signal);
+        if (signal.aborted) return;
+        setPhotographer(profile);
+      } else {
+        const status = managedSlug ? "all" : eventViewRef.current;
+        const data = await getOrganizerDashboard(session.access_token, status, guestPageRef.current, managedSlug, signal);
+        if (signal.aborted) return;
+        setPhotographer(data.photographer);
+        applyEventData(data);
+      }
+
       if (new URLSearchParams(window.location.search).get("error") === "drive_failed") {
         setError("Google Drive couldn’t connect. Reconnect Google Drive and allow read access.");
       }
-      setPhotographer(profile);
-
-      await refreshEventData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load dashboard");
+      if (!signal.aborted) setError(err instanceof Error ? err.message : "Failed to load dashboard");
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  }, [refreshEventData, supabase.auth]);
+  }, [applyEventData, managedSlug, newEvent, supabase.auth]);
 
   useEffect(() => {
-    loadDashboard();
-    return () => refreshRequest.current?.abort();
+    const controller = new AbortController();
+    void loadDashboard(controller.signal);
+    return () => {
+      controller.abort();
+      refreshRequest.current?.abort();
+    };
   }, [loadDashboard]);
 
   useEffect(() => {

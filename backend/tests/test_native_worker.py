@@ -18,7 +18,7 @@ from app.auth import SupabaseUser, get_current_photographer, get_current_user
 from app.config import settings
 from app.database import Base, _database_url, get_db
 from app.main import app
-from app.models import Event, FaceEmbedding, Photo, Photographer, SearchSession, WorkerSchedule
+from app.models import Event, FaceEmbedding, OrganizerAccess, Photo, Photographer, SearchSession, WorkerSchedule
 from app.photo_access import create_photo_access_token, verify_photo_access_token
 from app.routers import guest_gallery, public
 from app.services import drive, indexing
@@ -96,6 +96,46 @@ def test_event_dashboard_metrics_and_guest_records_are_scoped(worker_db):
         ]
         assert not overview.guest_searches
         assert all(not item.recent_searches for item in overview.events)
+
+
+def test_organizer_dashboard_loads_profile_and_scoped_events(worker_db, monkeypatch):
+    _queue_test_photo(worker_db, "-different-owner")
+    user = SupabaseUser(uuid.uuid4(), "new-organizer@example.invalid", "New organizer", True)
+    auth_checks = []
+
+    def test_db():
+        with worker_db() as db:
+            yield db
+
+    def current_user():
+        auth_checks.append(user.id)
+        return user
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, test_db)
+    monkeypatch.setitem(app.dependency_overrides, get_current_user, current_user)
+    with TestClient(app) as client:
+        assert client.get("/api/events/dashboard/initial").status_code == 403
+        with worker_db.begin() as db:
+            db.add(OrganizerAccess(email=user.email))
+
+        auth_checks.clear()
+        first = client.get("/api/events/dashboard/initial")
+        assert first.status_code == 200
+        assert auth_checks == [user.id]
+        profile = first.json()["photographer"]
+        assert profile["email"] == user.email
+        assert first.json()["events"] == []
+
+        with worker_db.begin() as db:
+            owner = db.get(Photographer, uuid.UUID(profile["id"]))
+            db.add(Event(name="Own event", slug="own-event", drive_folder_id="folder", photographer=owner))
+
+        combined = client.get("/api/events/dashboard/initial").json()
+        assert combined.pop("photographer") == client.get("/api/auth/me").json()
+        assert combined == client.get("/api/events?overview=true").json()
+        assert [event["slug"] for event in combined["events"]] == ["own-event"]
+        detail = client.get("/api/events/dashboard/initial?status=all&slug=own-event").json()
+        assert [event["slug"] for event in detail["events"]] == ["own-event"]
 
 
 def test_guest_folders_and_gallery_media_require_event_access(worker_db, monkeypatch):

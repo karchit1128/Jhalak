@@ -5,7 +5,17 @@ from app.auth import SupabaseUser
 from app.config import settings
 from app.crypto import decrypt_token_data, encrypt_token_data
 from app.models import Photographer
-from app.schemas import SyncProfileRequest
+from app.schemas import PhotographerResponse, SyncProfileRequest
+
+
+def photographer_response(photographer: Photographer) -> PhotographerResponse:
+    return PhotographerResponse(
+        id=photographer.id,
+        name=photographer.name,
+        email=photographer.email,
+        has_drive_access=photographer.google_oauth_token is not None,
+        created_at=photographer.created_at,
+    )
 
 
 def _stored_google_tokens(photographer: Photographer | None) -> dict:
