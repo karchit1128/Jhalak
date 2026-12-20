@@ -1,0 +1,148 @@
+.admin-access .dashboard-heading p {
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+.admin-access-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(14px, 2.4vw, 24px);
+}
+
+.admin-access .admin-panel {
+  align-content: start;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 26px);
+  border-color: var(--dashboard-line);
+  border-radius: var(--panel-radius);
+}
+
+.admin-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-heading h1,
+.admin-heading h2 {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  letter-spacing: 0;
+}
+
+.admin-access .field input {
+  background: var(--surface);
+  border-color: var(--dashboard-line);
+  border-radius: var(--radius);
+}
+
+.admin-access .field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.admin-access .field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-accounts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: .9rem;
+}
+
+.admin-account-owner {
+  min-height: 52px;
+  background: var(--dashboard-tint);
+}
+
+.admin-account-address,
+.admin-gate p {
+  overflow-wrap: anywhere;
+}
+
+.admin-role {
+  padding: 4px 9px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font: 500 .75rem/1.4 var(--f-meta);
+  text-transform: uppercase;
+}
+
+.admin-empty {
+  font-size: .88rem;
+}
+
+.admin-access .admin-revoke {
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--line));
+  color: var(--danger);
+}
+
+.admin-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: var(--radius);
+  background: var(--dashboard-tint);
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-feedback svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.admin-feedback.error {
+  border-color: color-mix(in srgb, var(--danger) 28%, var(--line));
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+}
+
+@media (hover: hover) {
+  .admin-access .admin-revoke:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  }
+}
+
+@media (max-width: 780px) {
+  .admin-access-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 410px) {
+  .admin-account:not(.admin-account-owner) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-revoke {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-panel {
+    animation: editorial-reveal 440ms var(--motion-ease) both;
+  }
+}

@@ -1,0 +1,288 @@
+.my-photos {
+  --photo-border: color-mix(in srgb, var(--accent) 16%, var(--line));
+  --photo-tint: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  display: grid;
+  gap: clamp(16px, 2.6vw, 26px);
+  padding-top: clamp(0px, 1vw, 12px);
+}
+
+.my-photos .hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+}
+
+.photo-setup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.6vw, 26px);
+}
+
+.my-photos .photo-panel {
+  align-content: start;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 29px);
+  border-radius: var(--panel-radius);
+  gap: 20px;
+}
+
+.my-photos .photo-selfie,
+.my-photos .photo-link-form {
+  align-content: space-between;
+  border-color: var(--photo-border);
+  background: var(--surface);
+}
+
+.my-photos .photo-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.my-photos .photo-panel-heading h2,
+.my-photos .photo-panel > h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.my-photos .photo-panel-heading > div {
+  min-width: 0;
+}
+
+.my-photos .photo-panel-heading p {
+  margin-top: 4px;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+
+.photo-icon,
+.photo-selfie-preview {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--photo-border);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.photo-selfie-preview {
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+}
+
+.photo-selfie-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.my-photos .photo-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--panel-radius);
+  gap: 8px;
+  font-size: .875rem;
+  white-space: nowrap;
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.photo-btn svg,
+.photo-event-action svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.my-photos .photo-btn.primary {
+  background: var(--grad-primary);
+  box-shadow: var(--shadow);
+}
+
+.my-photos .photo-file-btn:has(input:disabled) {
+  opacity: .55;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+
+.my-photos .photo-remove-btn {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 22%, var(--line));
+}
+
+.my-photos .photo-btn:focus-visible,
+.my-photos .photo-file-btn:has(input:focus-visible),
+.my-photos .photo-event-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.photo-link-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.my-photos .photo-link-controls input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--photo-border);
+  border-radius: var(--radius);
+  font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.my-photos .photo-link-controls input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.my-photos .photo-link-controls input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.my-photos .photo-link-controls input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.photo-event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-photos .photo-event-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 152px;
+  height: 100%;
+  padding: 16px;
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--photo-border);
+  background: var(--surface);
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.my-photos .photo-event-card h3 {
+  margin: 1px 0 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.photo-event-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--fg);
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.photo-event-action svg {
+  transition: transform 180ms ease;
+}
+
+.my-photos .photo-event-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--photo-border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.photo-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--photo-border);
+  border-top-color: var(--accent);
+  border-radius: var(--radius);
+}
+
+@media (hover: hover) {
+  .my-photos .photo-btn.primary:hover:not(:disabled, :has(input:disabled)) {
+    background: var(--accent-strong);
+  }
+
+  .my-photos .photo-remove-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+    border-color: var(--danger);
+  }
+
+  .my-photos .photo-event-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 5px 16px rgb(30 27 24 / .08);
+  }
+
+  .photo-event-card:hover .photo-event-action svg {
+    transform: translateX(3px);
+  }
+}
+
+.my-photos .photo-btn:active:not(:disabled, :has(input:disabled)),
+.my-photos .photo-event-card:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 760px) {
+  .photo-setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .photo-link-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .my-photos .photo-panel,
+  .my-photos .photo-event-grid {
+    animation: editorial-reveal 440ms var(--motion-ease) both;
+  }
+
+  .my-photos .photo-link-form {
+    animation-delay: 40ms;
+  }
+
+  .my-photos .photo-events {
+    animation-delay: 80ms;
+  }
+
+  .photo-spinner {
+    animation: photo-spin 750ms linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-photos .photo-btn,
+  .my-photos .photo-event-card,
+  .my-photos .photo-event-action svg {
+    transform: none;
+  }
+}
+
+@keyframes photo-spin {
+  to { transform: rotate(1turn); }
+}

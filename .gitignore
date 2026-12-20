@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment (examples remain tracked)
+.env*
+!.env.example
+!**/.env.example
+
+# Build
+frontend/.next/
+frontend/.next-dev/
+frontend/.next-build/
+frontend/out/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Temp
+tmp/
+temp/
+*.tmp
+
+# Local PostgreSQL runtime, database files and bootstrap credentials
+/.local-postgres/
