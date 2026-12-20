@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from functools import lru_cache
 from io import BytesIO
+from pathlib import Path
 from threading import Lock
-from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
@@ -11,28 +11,40 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.config import settings
 
-if TYPE_CHECKING:
-    from insightface.app import FaceAnalysis
-
 _model_lock = Lock()
 
 
 @lru_cache(maxsize=1)
-def _load_face_analysis() -> FaceAnalysis:
-    from insightface.app import FaceAnalysis
-
-    app = FaceAnalysis(
-        name=settings.face_model_name,
-        root=settings.face_model_root,
-        providers=["CPUExecutionProvider"],
-        allowed_modules=["detection", "recognition"],
-    )
+def _load_face_analysis():
     size = settings.face_detection_size
-    app.prepare(ctx_id=0, det_size=(size, size))
-    return app
+    providers = ["CPUExecutionProvider"]
+    if settings.face_model_name != "buffalo_l":
+        from insightface.app import FaceAnalysis
+
+        app = FaceAnalysis(
+            name=settings.face_model_name,
+            root=settings.face_model_root,
+            providers=providers,
+            allowed_modules=["detection", "recognition"],
+        )
+        app.prepare(ctx_id=0, det_size=(size, size))
+        return app.det_model, app.models.get("recognition")
+
+    from insightface.model_zoo import get_model
+    from insightface.utils import ensure_available
+
+    # FaceAnalysis opens every ONNX file before filtering by task.
+    model_dir = Path(ensure_available("models", "buffalo_l", root=settings.face_model_root))
+    detector = get_model(str(model_dir / "det_10g.onnx"), providers=providers)
+    recognition = get_model(str(model_dir / "w600k_r50.onnx"), providers=providers)
+    if detector is None or recognition is None:
+        raise RuntimeError("Could not load the buffalo_l detector and recognition models")
+    detector.prepare(ctx_id=0, input_size=(size, size), det_thresh=0.5)
+    recognition.prepare(ctx_id=0)
+    return detector, recognition
 
 
-def face_analysis() -> FaceAnalysis:
+def face_analysis():
     with _model_lock:
         return _load_face_analysis()
 
@@ -59,28 +71,24 @@ def decode_image(image_bytes: bytes, *, max_pixels: int | None = None) -> np.nda
 
 
 def extract_faces(image_bytes: bytes, *, max_pixels: int | None = None):
+    from insightface.app.common import Face
+
     image = decode_image(image_bytes, max_pixels=max_pixels)
-    app = face_analysis()
-    faces = app.get(image)
+    detector, recognition = face_analysis()
+    boxes, landmarks = detector.detect(image, max_num=0, metric="default")
     check_group = max_pixels is not None and settings.face_group_second_pass and image.shape[1] > image.shape[0] * 1.2
-    if faces and not check_group:
-        return faces
-
     fallback_size = settings.face_detection_fallback_size
-    if fallback_size > settings.face_detection_size:
-        boxes, landmarks = app.det_model.detect(image, input_size=(fallback_size, fallback_size))
-        if len(boxes) > len(faces):
-            from insightface.app.common import Face
+    if (len(boxes) == 0 or check_group) and fallback_size > settings.face_detection_size:
+        larger_boxes, larger_landmarks = detector.detect(image, input_size=(fallback_size, fallback_size))
+        if len(larger_boxes) > len(boxes):
+            boxes, landmarks = larger_boxes, larger_landmarks
 
-            recognition = app.models.get("recognition")
-            larger_faces = []
-            for index, box in enumerate(boxes):
-                face = Face(bbox=box[:4], kps=landmarks[index] if landmarks is not None else None, det_score=box[4])
-                if recognition is not None:
-                    recognition.get(image, face)
-                larger_faces.append(face)
-            return larger_faces
-
+    faces = []
+    for index, box in enumerate(boxes):
+        face = Face(bbox=box[:4], kps=landmarks[index] if landmarks is not None else None, det_score=box[4])
+        if recognition is not None:
+            recognition.get(image, face)
+        faces.append(face)
     return faces
 
 
