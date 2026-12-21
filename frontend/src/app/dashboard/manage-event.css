@@ -37,7 +37,7 @@
 
 .manage-event .manage-stat {
   gap: 10px;
-  background: var(--surface);
+  background: var(--pale-tile);
 }
 
 .manage-stat dt,

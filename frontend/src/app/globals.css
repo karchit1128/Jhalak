@@ -4,6 +4,10 @@
 
 :root {
   color-scheme: light dark;
+  --cobalt: #033af6;
+  --ice: #a0c1e4;
+  --ink: #08090d;
+  --paper: #fdfdfd;
 }
 
 html[data-theme="light"] {
@@ -15,8 +19,8 @@ html[data-theme="dark"] {
 }
 
 body {
-  color: light-dark(#1e1b18, #f6f2ea);
-  background: light-dark(#f6f2ea, #000);
+  color: light-dark(var(--ink), var(--paper));
+  background: light-dark(var(--paper), var(--ink));
   font-family: "Lil Grotesk", system-ui, sans-serif;
   min-height: 100vh;
 }

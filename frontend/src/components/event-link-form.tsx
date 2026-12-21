@@ -1,21 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { SiteIcon } from "@/components/site-icon";
-import { LandingActionLabel } from "@/components/landing-action-label";
 import { guestEventPath, validEventSlug } from "@/lib/guest-event-path";
 
-export default function EventLinkForm({ inline = false }: { inline?: boolean }) {
+export default function EventLinkForm() {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const inputId = useId();
   const errorId = useId();
-  const field = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (inline) field.current?.focus();
-  }, [inline]);
 
   function openEvent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,22 +35,6 @@ export default function EventLinkForm({ inline = false }: { inline?: boolean }) 
       return;
     }
     router.push(guestEventPath(slug));
-  }
-
-  if (inline) {
-    return (
-      <form className="l-link" onSubmit={openEvent}>
-        <label className="l-link-field">
-          <SiteIcon name="link" />
-          <span className="sr-only">Event link</span>
-          <input ref={field} value={value} onChange={e => { setValue(e.target.value); setError(""); }}
-            placeholder="Paste a link or event code" autoCapitalize="none" spellCheck={false}
-            aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} required />
-        </label>
-        <button type="submit" className="l-btn primary"><LandingActionLabel>Open</LandingActionLabel><SiteIcon name="arrow" /></button>
-        {error && <p id={errorId} className="l-link-error" role="alert">{error}</p>}
-      </form>
-    );
   }
 
   return (

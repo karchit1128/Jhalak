@@ -1,1 +1,1 @@
-export const SITE_NAME = "Ek Nazar";
+export const SITE_NAME = "Ecell BMSIT Photo";

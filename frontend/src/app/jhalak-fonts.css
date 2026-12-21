@@ -39,19 +39,11 @@
 }
 
 @font-face {
-  font-family: "Elegance Natural Valentine";
+  font-family: "Pixelify Sans";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("/jhalak/fonts/EleganceNaturalValentine.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Vivaldi";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/jhalak/fonts/Vivaldi.woff2") format("woff2");
+  src: url("/jhalak/fonts/PixelifySans.ttf") format("truetype");
 }
 
 /* devanagari */

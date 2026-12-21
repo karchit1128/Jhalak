@@ -1,9 +1,112 @@
-.landing .l-ctas {
-  --landing-action-line: #8a7b70;
-  --landing-action-focus: #e59f25;
+.jhalak-ui.landing {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at center, transparent, var(--ink) 78%),
+    repeating-conic-gradient(#101826 0% 25%, var(--ink) 0% 50%) 0 0 / 14px 14px;
+}
+
+.landing-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+}
+
+.landing-stage {
+  position: relative;
+  display: grid;
+  min-height: max(100svh, 560px);
+  place-items: center;
+}
+
+.landing-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.landing-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .7), transparent 32%, transparent 72%, rgb(0 0 0 / .7)),
+    radial-gradient(ellipse at center, rgb(0 0 0 / .76), rgb(0 0 0 / .48) 74%);
+}
+
+.landing-copy {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: clamp(12px, 2vw, 24px);
+  width: min(100%, 1190px);
+  padding-inline: clamp(18px, 5vw, 76px);
+  text-align: center;
+}
+
+.landing-intro {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 880px);
+  padding: clamp(20px, 4vw, 40px) clamp(12px, 3vw, 34px);
+  border: 1px solid #7d9aff;
+  border-radius: var(--panel-radius);
+  background: var(--blue-tile);
+  box-shadow: 0 6px 0 rgb(8 9 13 / .38);
+}
+
+.landing .landing-title {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .16em;
+  margin: 0;
+  font: 500 clamp(2.4rem, 7vw, 5rem)/.95 var(--f-display);
+  color: var(--paper);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.landing-title > span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0 .06em .13em;
+  overflow: hidden;
+}
+
+.landing-title > span > span {
+  display: block;
+}
+
+.landing-title > span:last-child {
+  color: #d1e6ff;
+}
+
+.landing .landing-tagline {
+  margin: 0;
+  max-width: 42ch;
+  color: #edf3ff;
+  font: 500 clamp(1rem, 2vw, 1.25rem)/1.4 var(--f-body);
+}
+
+.landing .l-ctas {
+  --landing-action-line: #8296bb;
+  --landing-action-focus: var(--ice);
+  display: grid;
+  justify-items: center;
   width: min(100%, 500px);
 }
 
@@ -18,6 +121,10 @@
 
 .landing .l-btns > .l-btn {
   flex: 1 0 auto;
+}
+
+.landing .l-btns > .l-btn:only-child {
+  flex-grow: 0;
 }
 
 .landing .l-btn {
@@ -36,29 +143,27 @@
   transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-.landing .l-btn svg,
-.l-link-field > svg {
+.landing .l-btn svg {
   flex: none;
   width: 18px;
   height: 18px;
 }
 
 .landing .l-btn.primary {
-  border-color: var(--red);
+  border-color: #8baaff;
   background: var(--grad-primary);
   color: #fff;
-  box-shadow: 3px 3px 0 var(--red);
+  box-shadow: 3px 3px 0 #101d45;
+}
+
+.landing .l-btn.l-google-signin {
+  padding-inline: clamp(20px, 2.5vw, 28px);
 }
 
 .landing .l-btn.ghost {
   border-color: var(--landing-action-line);
   background: var(--ink);
   color: var(--fg);
-}
-
-.landing .l-btn[aria-expanded="true"] {
-  border-color: var(--red);
-  background: #3b2320;
 }
 
 .landing .l-btn:disabled {
@@ -86,60 +191,7 @@
   line-height: 1.35;
 }
 
-.landing .l-link-panel {
-  width: 100%;
-}
-
-.landing .l-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.l-link-field {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 12px;
-  border: 1px solid var(--landing-action-line);
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.landing .l-link-field input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  align-self: stretch;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  font-size: .95rem;
-  outline: none;
-}
-
-.landing .l-link-field input::placeholder {
-  color: #c2b7ad;
-  opacity: 1;
-}
-
-.l-link-field:focus-within {
-  border-color: var(--landing-action-focus);
-  box-shadow: inset 0 0 0 1px var(--landing-action-focus);
-}
-
-.l-link-field:has(input[aria-invalid="true"]) {
-  border-color: #ff9b94;
-}
-
-.landing .l-link-error,
 .landing .l-btns > .error {
-  grid-column: 1 / -1;
   flex-basis: 100%;
   order: 1;
   padding: 6px 10px;
@@ -153,16 +205,29 @@
 @media (hover: hover) {
   .landing .l-btn.primary:hover:not(:disabled) {
     background: var(--accent-strong);
-    box-shadow: 4px 4px 0 var(--red);
+    box-shadow: 4px 4px 0 #101d45;
   }
 
   .landing .l-btn.ghost:hover {
-    border-color: var(--red);
-    background-color: #3b2320;
+    border-color: var(--ice);
+    background-color: #1a2b57;
   }
 }
 
 @media (max-width: 640px) {
+  .landing .landing-title {
+    font-size: clamp(1.8rem, 8vw, 3.5rem);
+  }
+
+  .landing .landing-tagline {
+    max-width: 25ch;
+  }
+
+  .landing-copy {
+    width: 100%;
+    gap: 14px;
+  }
+
   .landing .l-btn {
     padding-inline: 10px;
     font-size: .875rem;
@@ -176,12 +241,21 @@
     display: block;
   }
 
-  .landing .l-link-field input {
-    font-size: 1rem;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .landing-title > span > span {
+    animation: landing-title-enter .7s var(--motion-ease) both;
+  }
+
+  .landing-title > span:last-child > span {
+    animation-delay: .1s;
+  }
+
+  .landing-copy :is(.landing-intro, .l-ctas) {
+    animation: editorial-reveal .65s .13s var(--motion-ease) both;
+  }
+
   .l-action-track {
     transition: transform .45s cubic-bezier(.525, 0, 0, 1);
   }
@@ -194,9 +268,6 @@
     transform: translateY(1px);
   }
 
-  .landing .l-link-panel:not([hidden]) {
-    animation: landing-action-enter 180ms ease-out both;
-  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -205,7 +276,7 @@
   }
 }
 
-@keyframes landing-action-enter {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes landing-title-enter {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
 }

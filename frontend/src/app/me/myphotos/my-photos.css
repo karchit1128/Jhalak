@@ -28,7 +28,7 @@
 .my-photos .photo-link-form {
   align-content: space-between;
   border-color: var(--photo-border);
-  background: var(--surface);
+  background: var(--pale-tile);
 }
 
 .my-photos .photo-panel-heading {

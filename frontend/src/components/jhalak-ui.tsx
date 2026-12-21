@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site-brand";
 import { usePathname, useRouter } from "next/navigation";
@@ -127,7 +128,7 @@ export function JhalakHeader({ user, target = "/me", landing = false, publicEven
   return (
     <header className="topbar">
       <Link href="/" className="wordmark" aria-label={`${SITE_NAME} home`}>
-        <span className="deva" lang="hi">एक नज़र</span><span className="latin">{SITE_NAME}</span>
+        <Image src="/jhalak/ecell-logo.png" alt="E-Cell BMSIT&M" width={52} height={53} loading="eager" />
       </Link>
       {!landing && <ThemeSwitch />}
       {user ? (
