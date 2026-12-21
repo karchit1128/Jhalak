@@ -260,6 +260,8 @@ def renew_photo_links(
 @router.get("/events/{slug}/photos/{photo_id}/download")
 def download_public_photo(slug: str, photo_id: uuid.UUID, token: str, inline: bool = False, db: Session = Depends(get_db)):
     photo = _authorized_photo(slug, photo_id, token, db)
+    if inline and photo.mime_type in drive_service.HEIF_IMAGE_TYPES:
+        return preview_public_photo(slug, photo_id, token, db)
     image_bytes = drive_service.download_photo_bytes(db, photo.event.photographer, photo)
     filename = quote(photo.filename, safe="")
     disposition = "inline" if inline else "attachment"

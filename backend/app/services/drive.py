@@ -26,7 +26,8 @@ from app.schemas import DriveFolderListResponse, DriveFolderResponse, parse_driv
 
 IMAGE_MIME_PREFIX = "image/"
 FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
-SUPPORTED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+HEIF_IMAGE_TYPES = {"image/heic", "image/heif"}
+SUPPORTED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"} | HEIF_IMAGE_TYPES
 
 
 @dataclass

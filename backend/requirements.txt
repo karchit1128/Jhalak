@@ -16,6 +16,7 @@ google-api-python-client==2.156.0
 google-auth-oauthlib==1.2.1
 cryptography==50.0.0
 pillow==13.0.0
+pillow-heif>=1.1,<2
 insightface==1.0.1
 onnxruntime>=1.24.1,<1.27
 opencv-python>=4.13.0.92,<4.14

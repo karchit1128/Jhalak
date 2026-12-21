@@ -8,11 +8,13 @@ from threading import Lock
 import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 
 from app.config import settings
 from app.prepare_face_models import PREPARED_MODEL_DIR
 
 _model_lock = Lock()
+register_heif_opener()
 
 
 @lru_cache(maxsize=1)
@@ -73,6 +75,9 @@ def decode_image(image_bytes: bytes, *, max_pixels: int | None = None) -> np.nda
                 raise ValueError("Image dimensions are invalid")
             if width * height > pixel_limit:
                 raise ValueError("Image dimensions are too large")
+            if source.format == "HEIF":
+                rgb = ImageOps.exif_transpose(source).convert("RGB")
+                return cv2.cvtColor(np.asarray(rgb), cv2.COLOR_RGB2BGR)
             if source.format not in {"JPEG", "PNG", "WEBP"}:
                 raise ValueError("Unsupported image format")
     except (UnidentifiedImageError, OSError) as exc:
