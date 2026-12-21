@@ -8,6 +8,7 @@ import GuestLinkQr from "@/components/guest-link-qr";
 import { SiteIcon } from "@/components/site-icon";
 import { guestPhotosPath, organizerEventPath } from "@/lib/guest-event-path";
 import { googleSignIn } from "@/lib/google-sign-in";
+import { SITE_NAME } from "@/lib/site-brand";
 import type { SiteUser } from "@/lib/site-user";
 import {
   checkDriveFolder,
@@ -323,7 +324,7 @@ export default function AdminDashboard({ organizer, siteUser }: {
 
   async function handlePermanentDeleteEvent(event: Event) {
     const confirmed = window.confirm(
-      `Permanently delete “${event.name}” from Jhalak? This removes the guest link, all ${event.photos_total} photo records, saved faces, previews, and guest search history. The original photos remain in Google Drive. This cannot be undone in Jhalak.`
+      `Permanently delete “${event.name}” from ${SITE_NAME}? This removes the guest link, all ${event.photos_total} photo records, saved faces, previews, and guest search history. The original photos remain in Google Drive. This cannot be undone in ${SITE_NAME}.`
     );
     if (!confirmed) return;
 

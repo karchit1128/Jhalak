@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site-brand";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { SiteIcon } from "@/components/site-icon";
@@ -124,8 +125,8 @@ export function JhalakHeader({ user, target = "/me", landing = false }: {
 
   return (
     <header className="topbar">
-      <Link href="/" className="wordmark" aria-label="Jhalak home">
-        <span className="deva" lang="hi">झलक</span><span className="latin">Jhalak</span>
+      <Link href="/" className="wordmark" aria-label={`${SITE_NAME} home`}>
+        <span className="deva" lang="hi">एक नज़र</span><span className="latin">{SITE_NAME}</span>
       </Link>
       {!landing && <ThemeSwitch />}
       {user ? (

@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { SITE_NAME } from "@/lib/site-brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Jhalak",
-    short_name: "Jhalak",
+    name: SITE_NAME,
+    short_name: SITE_NAME,
     description: "Find your event photos with one selfie.",
     id: "/",
     start_url: "/me/myphotos",

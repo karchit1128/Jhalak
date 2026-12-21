@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SavedSelfie } from "@/components/saved-selfie";
 import { SiteIcon } from "@/components/site-icon";
+import { SITE_NAME } from "@/lib/site-brand";
 import { browserSelfie } from "@/lib/test-selfie";
 import { createClient } from "@/lib/supabase/client";
 import { recordGuestEvent, type GuestPhoto } from "@/lib/guest-activity";
@@ -75,7 +76,7 @@ export default function EventPhotoSearch({ event, userId, onResults, onUnavailab
           <SavedSelfie userId={userId} />
           <label className="check gallery-consent">
             <input type="checkbox" name="privacy_consent" value="true" required />
-            <span>I agree to Jhalak using my saved selfie to find me in this event.</span>
+            <span>I agree to {SITE_NAME} using my saved selfie to find me in this event.</span>
           </label>
           <div className="row">
             <button type="submit" className="btn primary gallery-button" disabled={busy}>

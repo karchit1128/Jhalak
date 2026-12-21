@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { GoogleMark, JhalakHeader, SignInButton } from "@/components/jhalak-ui";
+import { SITE_NAME } from "@/lib/site-brand";
 import EventLinkForm from "@/components/event-link-form";
 import { LandingActionLabel } from "@/components/landing-action-label";
 import { SiteIcon } from "@/components/site-icon";
@@ -184,7 +185,7 @@ export default function OrbitLanding({ user }: { user: SiteUser | null }) {
             <h1 className="orbit-title">
               <span><span>Selfie. Search.</span></span>{" "}<span><span>Smile.</span></span>
             </h1>
-            <p className="orbit-sub">Jhalak finds every photo you’re in, from one selfie.</p>
+            <p className="orbit-sub">{SITE_NAME} finds every photo you’re in, from one selfie.</p>
             <div className="l-ctas" onKeyDown={event => {
               if (event.key === "Escape" && linkOpen) {
                 setLinkOpen(false);

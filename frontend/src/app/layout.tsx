@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_NAME } from "@/lib/site-brand";
 import "./globals.css";
 import "./jhalak-fonts.css";
 import "./jhalak.css";
 import "./jhalak-nav.css";
 
 export const metadata: Metadata = {
-  title: { default: "Jhalak", template: "%s · Jhalak" },
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description:
     "Find your event photos with one selfie.",
   icons: { apple: "/jhalak/icons/apple-touch-icon.png" },

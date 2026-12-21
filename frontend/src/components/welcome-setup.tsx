@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { SavedSelfie } from "@/components/saved-selfie";
+import { SITE_NAME } from "@/lib/site-brand";
 import { createClient } from "@/lib/supabase/client";
 import type { SiteUser } from "@/lib/site-user";
 
@@ -42,9 +43,9 @@ export default function WelcomeSetup({ user, target }: { user: SiteUser; target:
   return (
     <>
       <section className="hero">
-        <span className="eyebrow">Welcome to Jhalak · step {step} of 2</span>
+        <span className="eyebrow">Welcome to {SITE_NAME} · step {step} of 2</span>
         <h1>{step === 1 ? "What should we call you?" : "Add your selfies, once."}</h1>
-        <p className="lede">{step === 1 ? "Choose the name you’ll see in Jhalak." : "Your saved selfie is ready to use whenever you open an event on this device."}</p>
+        <p className="lede">{step === 1 ? `Choose the name you’ll see in ${SITE_NAME}.` : "Your saved selfie is ready to use whenever you open an event on this device."}</p>
       </section>
       {step === 1 ? (
         <form className="panel" onSubmit={saveName}>
