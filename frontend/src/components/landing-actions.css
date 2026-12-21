@@ -1,6 +1,17 @@
+html:has(.jhalak-landing) {
+  overscroll-behavior-y: none;
+  background: var(--ink);
+}
+
+body:has(.jhalak-landing) {
+  min-height: 100dvh;
+  background: var(--ink);
+}
+
 .jhalak-ui.landing {
   position: relative;
   isolation: isolate;
+  min-height: 100dvh;
   background:
     radial-gradient(ellipse at center, transparent, var(--ink) 78%),
     repeating-conic-gradient(#101826 0% 25%, var(--ink) 0% 50%) 0 0 / 14px 14px;
@@ -18,8 +29,15 @@
 .landing-stage {
   position: relative;
   display: grid;
-  min-height: max(100svh, 560px);
+  min-height: 100dvh;
   place-items: center;
+}
+
+@media (max-width: 640px), (max-height: 560px) {
+  .landing-stage {
+    --landing-clearance: calc(82px + env(safe-area-inset-top, 0px));
+    padding-block: var(--landing-clearance) max(var(--landing-clearance), env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .landing-media {
