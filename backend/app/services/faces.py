@@ -75,10 +75,12 @@ def decode_image(image_bytes: bytes, *, max_pixels: int | None = None) -> np.nda
                 raise ValueError("Image dimensions are invalid")
             if width * height > pixel_limit:
                 raise ValueError("Image dimensions are too large")
-            if source.format == "HEIF":
+            # Read the default still image in formats that OpenCV may not decode.
+            if source.format in {"HEIF", "AVIF", "GIF", "BMP", "TIFF"}:
                 rgb = ImageOps.exif_transpose(source).convert("RGB")
                 return cv2.cvtColor(np.asarray(rgb), cv2.COLOR_RGB2BGR)
-            if source.format not in {"JPEG", "PNG", "WEBP"}:
+            # MPO stores its primary image as the first JPEG.
+            if source.format not in {"JPEG", "MPO", "PNG", "WEBP"}:
                 raise ValueError("Unsupported image format")
     except (UnidentifiedImageError, OSError) as exc:
         raise ValueError("Uploaded file is not a valid image") from exc

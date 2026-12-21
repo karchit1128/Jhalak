@@ -27,7 +27,14 @@ from app.schemas import DriveFolderListResponse, DriveFolderResponse, parse_driv
 IMAGE_MIME_PREFIX = "image/"
 FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
 HEIF_IMAGE_TYPES = {"image/heic", "image/heif"}
-SUPPORTED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"} | HEIF_IMAGE_TYPES
+SUPPORTED_IMAGE_TYPES = {
+    "image/jpeg", "image/png", "image/webp", "image/avif", "image/gif",
+    "image/bmp", "image/x-ms-bmp", "image/tiff", "image/x-tiff", "image/mpo", "image/x-mpo",
+} | HEIF_IMAGE_TYPES
+JPEG_PREVIEW_IMAGE_TYPES = SUPPORTED_IMAGE_TYPES - {
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/x-ms-bmp",
+}
+UNSUPPORTED_PHOTO_MESSAGE = "Unsupported format. Export the photo as JPEG and sync again."
 
 
 @dataclass
@@ -203,7 +210,7 @@ def build_drive_service_for_photographer(photographer: Photographer, db: Session
 def download_photo_bytes(db: Session, photographer: Photographer, photo: Photo) -> bytes:
     limit = settings.max_drive_photo_bytes
     if photo.mime_type and photo.mime_type not in SUPPORTED_IMAGE_TYPES:
-        raise HTTPException(400, "Unsupported format. Export the photo as JPEG, PNG, or WebP.")
+        raise HTTPException(400, UNSUPPORTED_PHOTO_MESSAGE)
     if photo.drive_file_size is not None and photo.drive_file_size > limit:
         raise HTTPException(413, f"Photo exceeds the {limit // (1024 * 1024)} MB Drive photo limit.")
 
@@ -357,7 +364,7 @@ def list_search_photo_ids(db: Session, event: Event) -> set[str]:
 
 def _photo_issue(item, file_size):
     if item.get("mimeType") not in SUPPORTED_IMAGE_TYPES:
-        return "Unsupported format. Export the photo as JPEG, PNG, or WebP."
+        return UNSUPPORTED_PHOTO_MESSAGE
     if file_size and file_size > settings.max_drive_photo_bytes:
         return f"Photo exceeds the {settings.max_drive_photo_bytes // (1024 * 1024)} MB Drive photo limit."
     dimensions = item.get("imageMediaMetadata") or {}
