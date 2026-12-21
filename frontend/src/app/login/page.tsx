@@ -11,12 +11,12 @@ export default async function LoginPage({ searchParams }: {
 }) {
   const [user, { next, error }] = await Promise.all([getSiteUser(), searchParams]);
   const target = guestSignInReturnPath(next) ?? "/me/myphotos";
-  if (user) redirect(target);
+  if (user || target !== "/me/myphotos") redirect(target);
 
   return (
     <JhalakPage user={null} target={target}>
       <main className="panel">
-        <h1>{target === "/me/myphotos" ? "Sign in to see your photos" : "Sign in to open this event"}</h1>
+        <h1>Sign in to see your saved photos</h1>
         <SignIn target={target} failed={error === "auth_failed"} />
       </main>
     </JhalakPage>

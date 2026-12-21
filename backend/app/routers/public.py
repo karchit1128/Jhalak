@@ -141,7 +141,7 @@ async def search_public_event(
     slug: str,
     privacy_consent: bool = Form(...),
     selfie: UploadFile = File(...),
-    user: SupabaseUser = Depends(get_search_user),
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
     db: Session = Depends(get_db),
 ):
     allowed, retry_after = await run_in_threadpool(public_search_limiter.check, client_ip(request))
@@ -167,20 +167,21 @@ async def search_public_event(
     except TimeoutError as exc:
         raise HTTPException(503, "Several guests are searching. Please try again in a moment.", headers={"Retry-After": "5"}) from exc
     try:
-        return await run_in_threadpool(_run_search, db, slug, selfie_bytes, (user.name or user.email)[:255], None, user.email[:255], user.id)
+        return await run_in_threadpool(_run_search, db, slug, selfie_bytes, request, credentials)
     finally:
         search_slots.release()
 
 
-def _run_search(db, slug, selfie_bytes, guest_name, guest_phone, guest_email, guest_user_id):
+def _run_search(db, slug, selfie_bytes, request, credentials):
+    user = get_search_user(request, credentials) if request.headers.get("authorization") else None
     return public_search.search_event_photos(
         db,
         public_search.get_public_event_by_slug(db, slug),
         selfie_bytes,
-        guest_name,
-        guest_phone,
-        guest_email,
-        guest_user_id,
+        (user.name or user.email)[:255] if user else None,
+        None,
+        user.email[:255] if user else None,
+        user.id if user else None,
     )
 
 

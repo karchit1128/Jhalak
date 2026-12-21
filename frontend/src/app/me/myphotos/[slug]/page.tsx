@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { JhalakPage } from "@/components/jhalak-ui";
 import EventGallery from "@/components/event-gallery";
+import PublicEventGallery from "@/components/public-event-gallery";
 import { SiteIcon } from "@/components/site-icon";
 import type { GuestEventDetails } from "@/components/event-photo-search";
-import { guestEventPath, guestLoginPath, validEventSlug } from "@/lib/guest-event-path";
+import { guestEventPath, validEventSlug } from "@/lib/guest-event-path";
 import { getSiteUser } from "@/lib/site-user";
 import "./event-gallery.css";
 
@@ -32,21 +33,21 @@ export default async function GuestEventPage({ params }: {
 
   if (result.status === "unavailable") {
     return (
-      <JhalakPage user={user} target={target}>
+      <JhalakPage user={user} target={target} publicEvent>
         <main className="guest-gallery panel gallery-panel">
           <h1 className="gallery-state-title">Event unavailable</h1>
           <p className="muted">Couldn’t open this event. Try again in a moment.</p>
-          <div className="row"><Link className="btn gallery-button" href="/me/myphotos"><SiteIcon name="back" /> My photos</Link></div>
+          {user && <div className="row"><Link className="btn gallery-button" href="/me/myphotos"><SiteIcon name="back" /> My photos</Link></div>}
         </main>
       </JhalakPage>
     );
   }
 
-  if (!user) redirect(guestLoginPath(target));
-
   return (
-    <JhalakPage user={user} target={target}>
-      <EventGallery key={slug} event={result.event} userId={user.id} />
+    <JhalakPage user={user} target={target} publicEvent>
+      {user ? <EventGallery key={slug} event={result.event} userId={user.id} /> : (
+        <PublicEventGallery key={slug} event={result.event} />
+      )}
     </JhalakPage>
   );
 }

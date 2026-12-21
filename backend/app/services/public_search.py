@@ -25,9 +25,9 @@ def search_event_photos(
     db: Session,
     event: Event,
     selfie_bytes: bytes,
-    guest_name: str,
+    guest_name: str | None,
     guest_phone: str | None,
-    guest_email: str,
+    guest_email: str | None,
     guest_user_id: uuid.UUID | None = None,
 ) -> PublicSearchResponse:
     indexed_count = (

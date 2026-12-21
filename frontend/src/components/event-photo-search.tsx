@@ -14,12 +14,13 @@ export type GuestEventDetails = { name: string; slug: string; ready: boolean; ob
 
 export default function EventPhotoSearch({ event, userId, onResults, onUnavailable }: {
   event: GuestEventDetails;
-  userId: string;
-  onResults: () => void;
+  userId?: string;
+  onResults: (photos: GuestPhoto[]) => void;
   onUnavailable: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [selectedSelfie, setSelectedSelfie] = useState<File | null>(null);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
@@ -33,18 +34,22 @@ export default function EventPhotoSearch({ event, userId, onResults, onUnavailab
     setBusy(true);
     setError("");
     try {
-      const selfie = await browserSelfie("guest:" + userId, "load");
+      const selfie = userId ? await browserSelfie("guest:" + userId, "load") : selectedSelfie;
       if (controller.signal.aborted) return;
-      if (!selfie) throw new Error("Add a selfie before searching.");
+      if (!(selfie instanceof File) || selfie.size === 0) throw new Error("Add a selfie before searching.");
       if (!["image/jpeg", "image/png", "image/webp"].includes(selfie.type) || selfie.size > 8 * 1024 * 1024) {
-        throw new Error("Replace your saved selfie with a JPEG, PNG, or WebP image up to 8 MB.");
+        throw new Error("Choose a JPEG, PNG, or WebP image up to 8 MB.");
       }
-      const { data: { session } } = await createClient().auth.getSession();
-      if (!session) throw new Error("Sign in again to search for photos.");
+      const headers = new Headers();
+      if (userId) {
+        const { data: { session } } = await createClient().auth.getSession();
+        if (!session) throw new Error("Sign in again to search for photos.");
+        headers.set("Authorization", "Bearer " + session.access_token);
+      }
       data.set("selfie", selfie);
       const response = await fetch(apiUrl + "/public/events/" + encodeURIComponent(event.slug) + "/search", {
         method: "POST",
-        headers: { Authorization: "Bearer " + session.access_token },
+        headers,
         body: data,
         signal: controller.signal,
       });
@@ -55,8 +60,8 @@ export default function EventPhotoSearch({ event, userId, onResults, onUnavailab
       const result = await response.json() as { detail?: unknown; match_count: number; photos: GuestPhoto[] };
       if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Couldn’t search this event.");
-      recordGuestEvent(userId, { slug: event.slug, name: event.name, matches: result.match_count }, result.photos);
-      onResults();
+      if (userId) recordGuestEvent(userId, { slug: event.slug, name: event.name, matches: result.match_count }, result.photos);
+      onResults(result.photos);
     } catch (err) {
       if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Couldn’t search this event.");
     } finally {
@@ -73,10 +78,32 @@ export default function EventPhotoSearch({ event, userId, onResults, onUnavailab
       </div>
       {event.ready ? (
         <>
-          <SavedSelfie userId={userId} />
+          {userId ? <SavedSelfie userId={userId} /> : (
+            <div>
+              <div className="row">
+                <label className="btn">
+                  Take a selfie
+                  <input className="sr-only" type="file" accept="image/*" capture="user" disabled={busy}
+                    onChange={e => {
+                      if (e.currentTarget.files?.[0]) setSelectedSelfie(e.currentTarget.files[0]);
+                      e.currentTarget.value = "";
+                    }} />
+                </label>
+                <label className="btn">
+                  Upload a selfie
+                  <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+                    onChange={e => {
+                      if (e.currentTarget.files?.[0]) setSelectedSelfie(e.currentTarget.files[0]);
+                      e.currentTarget.value = "";
+                    }} />
+                </label>
+              </div>
+              {selectedSelfie && <p className="muted" role="status">{selectedSelfie.name}</p>}
+            </div>
+          )}
           <label className="check gallery-consent">
             <input type="checkbox" name="privacy_consent" value="true" required />
-            <span>I agree to {SITE_NAME} using my saved selfie to find me in this event.</span>
+            <span>I agree to {SITE_NAME} using my selfie to find me in this event.</span>
           </label>
           <div className="row">
             <button type="submit" className="btn primary gallery-button" disabled={busy}>

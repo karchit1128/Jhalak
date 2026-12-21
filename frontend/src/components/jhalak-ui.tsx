@@ -87,10 +87,11 @@ function ThemeSwitch() {
   );
 }
 
-export function JhalakHeader({ user, target = "/me", landing = false }: {
+export function JhalakHeader({ user, target = "/me", landing = false, publicEvent = false }: {
   user?: { name: string; id?: string; organizer?: boolean; admin?: boolean } | null;
   target?: string;
   landing?: boolean;
+  publicEvent?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -152,7 +153,7 @@ export function JhalakHeader({ user, target = "/me", landing = false }: {
             </nav>
           </details>
         </>
-      ) : (
+      ) : !publicEvent && (
         <SignInButton target={target} className="btn small nav-button" driveAccess={target.startsWith("/dashboard")}>
           <SiteIcon name="signIn" /> Sign in
         </SignInButton>
@@ -161,15 +162,16 @@ export function JhalakHeader({ user, target = "/me", landing = false }: {
   );
 }
 
-export function JhalakPage({ children, user, target }: {
+export function JhalakPage({ children, user, target, publicEvent }: {
   children: ReactNode;
   user?: { name: string; id?: string; organizer?: boolean; admin?: boolean } | null;
   target?: string;
+  publicEvent?: boolean;
 }) {
   return (
     <div className="jhalak-ui">
       <div className="page">
-        <JhalakHeader user={user} target={target} />
+        <JhalakHeader user={user} target={target} publicEvent={publicEvent} />
         {children}
       </div>
     </div>
